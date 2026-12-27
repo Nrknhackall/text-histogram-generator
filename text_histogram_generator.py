@@ -35,12 +35,19 @@ def histogram(values: list[float], bins: int = 5, width: int = 30) -> list[dict]
         counts[0] = len(values)
         edges = [(minimum, maximum)] * bins
     else:
-        span = maximum - minimum
+        scale = 0.5 if not math.isfinite(maximum - minimum) else 1.0
+        scaled_minimum = minimum * scale
+        scaled_maximum = maximum * scale
+        span = scaled_maximum - scaled_minimum
         for value in values:
-            index = min(int((value - minimum) / span * bins), bins - 1)
+            index = min(int((value * scale - scaled_minimum) / span * bins), bins - 1)
             counts[index] += 1
         step = span / bins
-        edges = [(minimum + i * step, maximum if i == bins - 1 else minimum + (i + 1) * step) for i in range(bins)]
+        edges = [
+            (minimum if i == 0 else (scaled_minimum + i * step) / scale,
+             maximum if i == bins - 1 else (scaled_minimum + (i + 1) * step) / scale)
+            for i in range(bins)
+        ]
     scale = max(counts) or 1
     return [
         {"low": round(low, 6), "high": round(high, 6), "count": count,
