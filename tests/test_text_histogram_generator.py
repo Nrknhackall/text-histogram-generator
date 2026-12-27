@@ -29,6 +29,12 @@ class HistogramTests(unittest.TestCase):
         rows = histogram([0, 10], bins=2)
         self.assertEqual(rows[-1]["count"], 1)
 
+    def test_finite_extreme_values_do_not_overflow_range_calculation(self):
+        rows = histogram([-1e308, 0.0, 1e308], bins=2)
+        self.assertEqual([row["count"] for row in rows], [1, 2])
+        self.assertEqual(rows[0]["low"], -1e308)
+        self.assertEqual(rows[-1]["high"], 1e308)
+
     def test_constant_data(self):
         rows = histogram([4, 4, 4], bins=3)
         self.assertEqual([row["count"] for row in rows], [3, 0, 0])
